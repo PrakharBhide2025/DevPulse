@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevPulse | CI/CD Monitoring</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">D</div>
+            <div>
+                <h1>DevPulse</h1>
+                <span>CI/CD Monitoring</span>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-item active" data-section="overview">Overview</button>
+            <button class="nav-item" data-section="builds">Build History</button>
+            <button class="nav-item" data-section="submit">Submit Build</button>
+            <button class="nav-item" data-section="architecture">Architecture</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Backend connected
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Engineering Operations</p>
+                <h2 id="pageTitle">Pipeline Overview</h2>
+            </div>
+            <button id="refreshBtn" class="secondary-btn">↻ Refresh</button>
+        </header>
+
+        <section id="overview" class="section active">
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total Builds</span>
+                    <strong id="totalBuilds">—</strong>
+                    <small>Tracked pipeline executions</small>
+                </article>
+                <article class="stat-card success">
+                    <span>Success Rate</span>
+                    <strong id="successRate">—</strong>
+                    <small>Successful builds</small>
+                </article>
+                <article class="stat-card danger">
+                    <span>Failed Builds</span>
+                    <strong id="failedBuilds">—</strong>
+                    <small>Requires attention</small>
+                </article>
+                <article class="stat-card warning">
+                    <span>Avg Duration</span>
+                    <strong id="avgDuration">—</strong>
+                    <small>Seconds per build</small>
+                </article>
+            </div>
+
+            <div class="content-grid">
+                <article class="panel chart-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Build Performance</h3>
+                            <p>Recent pipeline outcomes</p>
+                        </div>
+                    </div>
+                    <canvas id="buildChart"></canvas>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>System Flow</h3>
+                            <p>Event-driven processing</p>
+                        </div>
+                    </div>
+                    <div class="flow">
+                        <div class="flow-box">CI/CD<br><small>Build Event</small></div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">Spring Boot<br><small>REST / SOAP</small></div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">Kafka<br><small>Event Stream</small></div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">MySQL<br><small>Analytics</small></div>
+                    </div>
+                </article>
+            </div>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Builds</h3>
+                        <p>Latest pipeline activity</p>
+                    </div>
+                    <button class="text-btn" data-section="builds">View all →</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Pipeline</th>
+                            <th>Engineer</th>
+                            <th>Branch</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Started</th>
+                        </tr>
+                        </thead>
+                        <tbody id="recentTable"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <section id="builds" class="section">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Build History</h3>
+                        <p>Last 20 recorded builds</p>
+                    </div>
+                    <select id="statusFilter">
+                        <option value="ALL">All statuses</option>
+                        <option value="SUCCESS">Success</option>
+                        <option value="FAILED">Failed</option>
+                        <option value="RUNNING">Running</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pipeline</th>
+                            <th>Engineer</th>
+                            <th>Branch</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Commit</th>
+                            <th>Started</th>
+                        </tr>
+                        </thead>
+                        <tbody id="buildsTable"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <section id="submit" class="section">
+            <article class="panel form-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Submit CI/CD Build</h3>
+                        <p>Publish a build event through the REST API and Kafka pipeline.</p>
+                    </div>
+                </div>
+                <form id="buildForm">
+                    <div class="form-grid">
+                        <label>Pipeline Name<input name="pipelineName" required value="payment-service"></label>
+                        <label>Engineer<input name="engineerName" required value="Prakhar Bhide"></label>
+                        <label>Branch<input name="branch" value="main"></label>
+                        <label>Commit Hash<input name="commitHash" value="local-demo"></label>
+                        <label>Status
+                            <select name="status">
+                                <option>SUCCESS</option>
+                                <option>FAILED</option>
+                                <option>RUNNING</option>
+                                <option>CANCELLED</option>
+                            </select>
+                        </label>
+                        <label>Duration (seconds)<input name="durationSeconds" type="number" min="1" value="75"></label>
+                    </div>
+                    <button class="primary-btn" type="submit">Publish Build Event</button>
+                    <p id="formMessage" class="form-message"></p>
+                </form>
+            </article>
+        </section>
+
+        <section id="architecture" class="section">
+            <article class="panel architecture-panel">
+                <h3>DevPulse Architecture</h3>
+                <div class="architecture-grid">
+                    <div><b>Frontend</b><span>HTML + CSS + JavaScript + Chart.js</span></div>
+                    <div><b>API Layer</b><span>Spring Boot REST + SOAP</span></div>
+                    <div><b>Messaging</b><span>Kafka topic: devpulse-builds</span></div>
+                    <div><b>Persistence</b><span>MySQL + Spring Data JPA</span></div>
+                    <div><b>Containers</b><span>Docker Compose</span></div>
+                    <div><b>Orchestration</b><span>Kubernetes manifests included</span></div>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
