@@ -1,4 +1,4 @@
-# DevPulse 🚀
+# DevPulse 
 DevPulse is a **full-stack CI/CD monitoring dashboard** designed to track and optimize daily build pipelines. It supports **1,000+ daily builds**, accelerates release speed, reduces latency, and ensures robust, scalable CI/CD operations.
 
 ---
